@@ -734,6 +734,8 @@ def main():
     reg["server"] = {"port": a.port, "pid": os.getpid(), "started": events.now(), "version": __version__}
     config.save_registry(reg)
     _start_doctor()
+    if models_api.first_run_check():
+        print(f"{events.now()} first run: checking which models this computer can use", flush=True)
     print(f"{events.now()} serving on http://127.0.0.1:{a.port} (pid {os.getpid()})", flush=True)
 
     def bye(*_):

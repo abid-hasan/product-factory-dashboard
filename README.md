@@ -19,11 +19,28 @@ Other commands: `product-factory-dashboard status`, `stop` (after the current ta
 ## Install
 
 ```bash
-pipx install -e ~/workspace/product-factory-dashboard
+pipx install git+https://github.com/abid-hasan/product-factory-dashboard.git
 ```
 
-Needs Python 3.9+, the Product Factory skill (Idea Lab is optional), and at least one signed-in tool:
-`claude`, `codex` or `agy`. No other dependencies. macOS and Chrome for v1.
+(or `pipx install -e <folder>` from a clone). Everything else ships inside: the Product Factory and
+Idea Lab skills (`pfdash/skills/`, versions in `pfdash/skills/VERSIONS.json`), fonts, marked and
+mermaid. No Python packages are needed beyond the standard library.
+
+You need only:
+- Python 3.9+
+- at least one AI tool's CLI, installed and signed in: `claude`, `codex` or `agy`
+- `git` (macOS asks to install the command line tools the first time; builds commit with it)
+- optional: `gh` signed in, so each product gets a private GitHub repo (otherwise it stays local)
+
+On the first start the dashboard checks which models this computer can use (one tiny call per
+model, a few minutes); `product-factory-dashboard doctor` shows the result.
+
+### Updating the bundled skills (maintainers)
+
+After a new Product Factory or Idea Lab release, run `tools/sync_skills.sh` from this folder. It copies
+each skill from its newest git tag, writes `VERSIONS.json`, and you test and commit. A skill developer
+can point the dashboard at a working copy instead with `PFD_PF_SKILL` / `PFD_IL_SKILL` or the
+`pf_skill` / `il_skill` settings; otherwise the bundled copy is always used.
 
 ## How it works
 
@@ -33,9 +50,10 @@ Needs Python 3.9+, the Product Factory skill (Idea Lab is optional), and at leas
   (`pfdash/engine/runner.py`). Models are called only for role work and for judgment steps (checkpoint
   check, routing a change request, "missed tap or real bug", fix tasks). Each project's engine is its own
   background process.
-- **Roles** run through the skill's own `tools/worker.py` on the model from `docs/product/models.json`
+- **Roles** run through the bundled skill's own `tools/worker.py` on the model from `docs/product/models.json`
   (written with the skill's `tools/models.py`). The dashboard only switches Claude to `stream-json` so
-  the live log can show commands and file edits. Skill updates reach the dashboard without a copy.
+  the live log can show commands and file edits. The engine reads the skill files as they are, so a
+  skill update is one `tools/sync_skills.sh` away.
 - **Source of truth**: `docs/product/` (STATE.md, TASKS.md, models.json…). `/product-factory resume`
   in a terminal works on the same project. Dashboard-only files live in `docs/product/.dashboard/`,
   which ignores itself in git.

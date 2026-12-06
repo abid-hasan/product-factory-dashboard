@@ -1,0 +1,19 @@
+{
+  "_comment": "Single source for the idea-lab agents. install.py turns each entry into a Claude Code agent (~/.claude/agents/<name>.md) and a Codex agent (~/.codex/agents/<name>.toml). Edit here and in the role .md files, then re-run install.",
+  "agents": {
+    "il-scout": {
+      "role": "scout.md",
+      "kind": "worker",
+      "description": "Research scout (worker) for the idea-lab skill. Covers one area of a product idea on the web — competitors and pricing, user reviews, or market and social trends — and writes short dated notes with sources. Use only when the idea-lab skill (or Product Factory's research step) briefs it.",
+      "claude": { "model": "sonnet", "effort": "medium" },
+      "codex": { "model": "gpt-6.2-sol", "effort": "medium" }
+    },
+    "il-analyst": {
+      "role": "analyst.md",
+      "kind": "brain",
+      "description": "Product analyst (brain) for the idea-lab skill. Turns research notes into a ranked feature list, folds in the model panel's votes, reviews existing research, and writes the team report in the user's language. Use only when the idea-lab skill (or Product Factory's research step) briefs it.",
+      "claude": { "model": "opus", "effort": "high" },
+      "codex": { "model": "gpt-6.2-astra", "effort": "high" }
+    }
+  }
+}

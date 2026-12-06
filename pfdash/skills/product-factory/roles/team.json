@@ -1,0 +1,68 @@
+{
+  "_comment": "Single source for the product-factory agents. install.py turns each entry into a Claude Code agent (~/.claude/agents/<name>.md) and a Codex agent (~/.codex/agents/<name>.toml). Edit here and in the role .md files, then re-run install.",
+  "agents": {
+    "pf-pm": {
+      "role": "pm.md",
+      "kind": "brain",
+      "description": "Product manager (brain) for the product-factory skill. Writes the PRD from the Idea Lab research (and does the research itself only when Idea Lab is not installed). Use only when the product-factory orchestrator briefs it.",
+      "claude": { "model": "opus", "effort": "high" },
+      "codex": { "model": "gpt-6.2-astra", "effort": "high" }
+    },
+    "pf-designer": {
+      "role": "designer.md",
+      "kind": "brain",
+      "description": "Design lead (brain) for the product-factory skill. Creates the design language (DESIGN.md, tokens, screen specs, icon) for a new app and later reviews QA screenshots for design drift. Use only when the product-factory orchestrator briefs it.",
+      "claude": { "model": "opus", "effort": "medium" },
+      "codex": { "model": "gpt-6.2-astra", "effort": "medium" }
+    },
+    "pf-architect": {
+      "role": "architect.md",
+      "kind": "brain",
+      "description": "Software architect (brain) for the product-factory skill. Proposes the components and stack (STACK.md), then creates the project skeleton in any stack, architecture, theme from design tokens, project rules and the TASKS.md build plan. Use only when the product-factory orchestrator briefs it.",
+      "claude": { "model": "opus", "effort": "medium" },
+      "codex": { "model": "gpt-6.2-astra", "effort": "medium" }
+    },
+    "pf-reviewer": {
+      "role": "reviewer.md",
+      "kind": "brain",
+      "description": "Code reviewer (brain/judge) for the product-factory skill. Independently checks one S or M task's uncommitted diff against its acceptance criteria, the PRD, DESIGN.md and the architecture. Never edits. Use only when the product-factory orchestrator briefs it.",
+      "claude": { "model": "opus", "effort": "medium", "tools": "Read, Grep, Glob, Bash" },
+      "codex": { "model": "gpt-6.2-astra", "effort": "medium" }
+    },
+    "pf-reviewer-deep": {
+      "role": "reviewer.md",
+      "kind": "brain",
+      "description": "Deep code reviewer (brain/judge) for the product-factory skill, for large cross-cutting tasks. Independently checks the uncommitted diff against the task, PRD, DESIGN.md and the architecture. Never edits. Use only when the product-factory orchestrator briefs it.",
+      "claude": { "model": "opus", "effort": "high", "tools": "Read, Grep, Glob, Bash" },
+      "codex": { "model": "gpt-6.2-astra", "effort": "high" }
+    },
+    "pf-coder": {
+      "role": "coder.md",
+      "kind": "worker",
+      "description": "Coder (worker) for the product-factory skill, any stack. Implements exactly one M-size task from TASKS.md following the design and architecture docs. Never commits. Use only when the product-factory orchestrator briefs it.",
+      "claude": { "model": "sonnet", "effort": "medium" },
+      "codex": { "model": "gpt-6.2-sol", "effort": "medium" }
+    },
+    "pf-coder-light": {
+      "role": "coder.md",
+      "kind": "worker",
+      "description": "Coder (worker) for small S-size tasks in the product-factory skill, any stack: one screen, widget or endpoint, no new data. Never commits. Use only when the product-factory orchestrator briefs it.",
+      "claude": { "model": "sonnet", "effort": "low" },
+      "codex": { "model": "gpt-6.2-sol", "effort": "low" }
+    },
+    "pf-qa": {
+      "role": "qa.md",
+      "kind": "worker",
+      "description": "QA tester (worker) for the product-factory skill. Runs the product the way a user would: Android emulator via adb, web in a browser driver, API via real HTTP requests, CLI via the shell, iOS Simulator and desktop as launch smoke tests. Saves evidence and reports pass/fail per step. Never edits product code. Use only when the product-factory orchestrator briefs it.",
+      "claude": { "model": "sonnet", "effort": "medium" },
+      "codex": { "model": "gpt-6.2-sol", "effort": "medium" }
+    },
+    "pf-release": {
+      "role": "release.md",
+      "kind": "worker",
+      "description": "Release engineer (worker) for the product-factory skill. Prepares icons, release builds, store listings, deploy files (Docker, env lists), screenshots, privacy policy draft and RELEASE.md so the user only signs, uploads and deploys. Never uploads, deploys or creates signing keys or accounts. Use only when the product-factory orchestrator briefs it.",
+      "claude": { "model": "sonnet", "effort": "low" },
+      "codex": { "model": "gpt-6.2-sol", "effort": "low" }
+    }
+  }
+}

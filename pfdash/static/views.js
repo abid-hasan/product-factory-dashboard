@@ -581,7 +581,10 @@ function wizPane() {
         return `<h1>${t("wz_s_models")}</h1><div class="thinking"><span class="dot pulse"></span>${t("loading")}</div>`;
       }
       setTimeout(async () => { const b = document.getElementById("wz-models"); if (b) b.innerHTML = await modelsBlock(S.modelPlan, true); }, 0);
+      const noModels = !(S.catalog?.available?.models || []).length;
+      if (!S.catalog) api("/api/models/catalog").then(c => { S.catalog = c; if (!(c.available.models || []).length) wizRender(); });
       return `<h1>${t("wz_s_models")}</h1><p class="lead">${t("wz_models_lead")}</p>
+        ${S.catalog && noModels ? `<div class="inline-warn">${S.catalog.refresh.running ? t("checking") : t("no_models_yet")} <a data-act="recheck">${t("recheck")}</a></div>` : ""}
         <div class="row-flex" style="margin-top:14px"><div class="seg">${["default", "cheap", "best"].map(p => `<button class="${S.modelUI.preset === p ? "on" : ""}" data-act="preset" data-p="${p}">${t("preset_" + p)}</button>`).join("")}</div></div>
         <div id="wz-models" style="margin-top:14px"></div>
         <label class="chk" style="margin-top:14px"><input type="checkbox" id="wz-save-default">${t("wz_save_default")}</label>
@@ -693,8 +696,9 @@ async function viewDoctor() {
   return `${topBar()}<div class="page"><div class="vhead" style="padding:24px 56px 16px"><div><h1>${t("doctor_title")}</h1><p>${t("doctor_sub")}</p></div><button class="btn" data-act="doctor-refresh">${t("recheck")}</button></div>
     <div class="dgrid2"><div>
       <h3 class="sec">${t("tools_word")}</h3><table class="plain">${Object.entries(d.clis).map(([k, v]) => `<tr><td>${ok(v.installed)}</td><td class="mono">${k}</td><td class="muted">${esc(v.version || (v.installed ? "" : t("not_found")))}</td></tr>`).join("")}</table>
-      <h3 class="sec" style="margin-top:20px">${t("skills_word")}</h3><table class="plain">${Object.entries(d.skills).map(([k, v]) => `<tr><td>${ok(!!v.path)}</td><td>${esc(k)} <span class="muted">${esc(v.version)}</span></td><td class="mono" style="word-break:break-all">${esc(v.path || t("not_found"))}</td></tr>`).join("")}</table>
+      <h3 class="sec" style="margin-top:20px">${t("skills_word")}</h3><table class="plain">${Object.entries(d.skills).map(([k, v]) => `<tr><td>${ok(!!v.path)}</td><td>${esc(k)} <span class="muted">${esc(v.version)}</span></td><td>${v.source === "bundled" ? t("skill_bundled") : `<span class="mono" style="word-break:break-all">${esc(v.path || t("not_found"))}</span>`}</td></tr>`).join("")}</table>
       <h3 class="sec" style="margin-top:20px">${t("computer")}</h3><table class="plain">
+        <tr><td>${ok(!!d.git)}</td><td>git</td><td>${esc(d.git || t("git_missing"))}</td></tr>
         <tr><td>${ok(!!d.gh_user)}</td><td>GitHub (gh)</td><td>${esc(d.gh_user || t("not_signed_in"))}</td></tr>
         <tr><td>${ok(d.git_identity)}</td><td>git identity</td><td></td></tr>
         <tr><td>${ok(d.chrome)}</td><td>Chrome</td><td></td></tr>

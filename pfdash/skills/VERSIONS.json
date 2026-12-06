@@ -1,0 +1,12 @@
+{
+  "product-factory": {
+    "version": "v4.0.0",
+    "commit": "40d67f4",
+    "repo": "https://github.com/abid-hasan/product-factory"
+  },
+  "idea-lab": {
+    "version": "v1.1.0",
+    "commit": "efb678b",
+    "repo": "https://github.com/abid-hasan/idea-lab"
+  }
+}

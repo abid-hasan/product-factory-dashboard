@@ -164,6 +164,18 @@ def refresh_status() -> dict:
     return dict(_refresh)
 
 
+def first_run_check() -> bool:
+    """On a new computer nothing has been detected yet: start the model check by itself."""
+    try:
+        if Path(load().CACHE).exists():
+            return False
+    except Exception:
+        return False
+    if not any(shutil.which(c) for c in ("claude", "codex", "agy")):
+        return False
+    return start_refresh()
+
+
 def start_refresh() -> bool:
     if _refresh["running"]:
         return False
@@ -220,12 +232,15 @@ def doctor() -> dict:
         "models_checked": av.get("checked"),
         "catalog_models": cat_n,
         "skills": {
-            "product-factory": {"path": str(pf) if pf else "", "version": config.skill_version(pf)},
-            "idea-lab": {"path": str(il) if il else "", "version": config.skill_version(il)},
+            "product-factory": {"path": str(pf) if pf else "", "version": config.skill_version(pf), "source": config.skill_source(pf)},
+            "idea-lab": {"path": str(il) if il else "", "version": config.skill_version(il), "source": config.skill_source(il)},
         },
+        "git": ver(["git", "--version"]) if shutil.which("git") else "",
+        "gh": bool(shutil.which("gh")),
         "gh_user": gh_user,
         "git_identity": bool(git_name),
         "chrome": chrome,
         "python": sys.version.split()[0],
-        "ok": bool(pf) and any(v["installed"] for v in clis.values()) and bool(av.get("models")),
+        "ok": bool(pf) and any(v["installed"] for v in clis.values()) and bool(av.get("models")) and bool(shutil.which("git")),
+        "models_never_checked": not av.get("checked"),
     }

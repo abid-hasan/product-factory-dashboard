@@ -92,18 +92,22 @@ def cmd_doctor() -> None:
     print("\nTools")
     for c, v in d["clis"].items():
         print(f"  {ok(v['installed'])}{c:8} {v['version']}")
-    print("\nSkills")
+    print("\nSkills (shipped inside the dashboard)")
     for name, s in d["skills"].items():
-        print(f"  {ok(bool(s['path']))}{name:16} {s['version']:8} {s['path'] or 'not found'}")
+        where = "bundled" if s.get("source") == "bundled" else (s["path"] or "not found")
+        print(f"  {ok(bool(s['path']))}{name:16} {s['version']:8} {where}")
     print(f"\nModels: {len(d['models'])} available of {d['catalog_models']} in the catalog"
           + (f" (checked {d['models_checked']})" if d["models_checked"] else " (never checked: run the model check in the dashboard)"))
     for m in d["models"]:
         print(f"  {m}")
     print("\nThis computer")
-    print(f"  {ok(bool(d['gh_user']))}GitHub (gh): {d['gh_user'] or 'not signed in'}")
+    print(f"  {ok(bool(d.get('git')))}git: {d.get('git') or 'missing (needed for the build: commits)'}")
+    print(f"  {ok(bool(d['gh_user']))}GitHub (gh): {d['gh_user'] or 'not signed in (optional: without it the repo stays on this computer)'}")
     print(f"  {ok(d['git_identity'])}git identity")
     print(f"  {ok(d['chrome'])}Chrome")
     print(f"  ok Python {d['python']}")
+    if not any(v["installed"] for v in d["clis"].values()):
+        print("\nInstall and sign in to at least one AI tool: claude, codex or agy.")
     print("\nAll good." if d["ok"] else "\nSomething is missing; see the lines marked --.")
 
 

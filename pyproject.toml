@@ -19,4 +19,5 @@ pfd = "pfdash.cli:main"
 packages = ["pfdash", "pfdash.engine"]
 
 [tool.setuptools.package-data]
-pfdash = ["static/*", "static/vendor/*", "static/fonts/*", "prompts/*"]
+pfdash = ["static/*", "static/vendor/*", "static/fonts/*", "prompts/*",
+          "skills/*", "skills/*/*", "skills/*/*/*"]

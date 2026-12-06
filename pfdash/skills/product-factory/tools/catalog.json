@@ -1,0 +1,185 @@
+{
+  "_comment": "Models the draft can pick from, with public benchmark numbers (December 2026). aa = Artificial Analysis Intelligence Index at that effort; coding = Terminal-Bench 4.x (agentic coding); tools = AutomationBench (tool use); cost = blended US$ per million tokens. null = not published; the planner falls back to aa. Update this file when models or numbers change. Shared by product-factory and idea-lab: keep both copies identical.",
+  "updated": "2026-12-03",
+  "orchestrator": {
+    "claude": "claude-fable-5-2",
+    "codex": "gpt-6.2-astra",
+    "agy": "gemini-4-neon-xhigh"
+  },
+  "models": [
+    {
+      "id": "claude-fable-5-2",
+      "name": "Claude Fable 5.2",
+      "company": "Anthropic",
+      "cli": "claude",
+      "model": "claude-fable-5-2",
+      "effort": "high",
+      "native": "fable",
+      "aa": 65,
+      "coding": null,
+      "tools": null,
+      "cost": 16
+    },
+    {
+      "id": "claude-opus-5-5",
+      "name": "Claude Opus 5.5",
+      "company": "Anthropic",
+      "cli": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "native": "opus",
+      "aa": 59,
+      "coding": 65.5,
+      "tools": 42.5,
+      "cost": 8
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "name": "Claude Sonnet 5.5",
+      "company": "Anthropic",
+      "cli": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "native": "sonnet",
+      "aa": 55,
+      "coding": null,
+      "tools": null,
+      "cost": 4
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "name": "Claude Haiku 5.5",
+      "company": "Anthropic",
+      "cli": "claude",
+      "model": "claude-haiku-5-5",
+      "effort": "medium",
+      "native": "haiku",
+      "aa": 37,
+      "coding": null,
+      "tools": null,
+      "cost": 0.2
+    },
+    {
+      "id": "gpt-6.2-astra",
+      "name": "GPT-6.2 Astra",
+      "company": "OpenAI",
+      "cli": "codex",
+      "model": "gpt-6.2-astra",
+      "effort": "high",
+      "aa": 62,
+      "coding": 65.5,
+      "tools": null,
+      "cost": 16
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "name": "GPT-6.2 Sol",
+      "company": "OpenAI",
+      "cli": "codex",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "aa": 57,
+      "coding": 61.5,
+      "tools": 41.3,
+      "cost": 4
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "name": "GPT-6.1 Terra",
+      "company": "OpenAI",
+      "cli": "codex",
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "aa": 51,
+      "coding": null,
+      "tools": null,
+      "cost": 2
+    },
+    {
+      "id": "gpt-6-luna",
+      "name": "GPT-6 Luna",
+      "company": "OpenAI",
+      "cli": "codex",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "aa": 28,
+      "coding": null,
+      "tools": null,
+      "cost": 0.2
+    },
+    {
+      "id": "gemini-4-neon-xhigh",
+      "name": "Gemini 4 Neon (XHigh)",
+      "company": "Google",
+      "cli": "agy",
+      "model": "gemini-4-neon-xhigh",
+      "aa": 62,
+      "coding": 65.2,
+      "tools": 56.3,
+      "cost": 6
+    },
+    {
+      "id": "gemini-4-neon-high",
+      "name": "Gemini 4 Neon (High)",
+      "company": "Google",
+      "cli": "agy",
+      "model": "gemini-4-neon-high",
+      "aa": 60,
+      "coding": 65.2,
+      "tools": 56.3,
+      "cost": 4.5
+    },
+    {
+      "id": "gemini-4-neon-medium",
+      "name": "Gemini 4 Neon (Medium)",
+      "company": "Google",
+      "cli": "agy",
+      "model": "gemini-4-neon-medium",
+      "aa": 55,
+      "coding": null,
+      "tools": 56.3,
+      "cost": 3
+    },
+    {
+      "id": "gemini-4-carbon-high",
+      "name": "Gemini 4 Carbon (High)",
+      "company": "Google",
+      "cli": "agy",
+      "model": "gemini-4-carbon-high",
+      "aa": 60,
+      "coding": 63.1,
+      "tools": null,
+      "cost": 4,
+      "note": "slow: ~36 min per AA task vs ~15 for Neon High",
+      "slow": true
+    },
+    {
+      "id": "gemini-4-hydrogen-high",
+      "name": "Gemini 4 Hydrogen (High)",
+      "company": "Google",
+      "cli": "agy",
+      "model": "gemini-4-hydrogen-high",
+      "aa": 51,
+      "coding": null,
+      "tools": null,
+      "cost": 2
+    },
+    {
+      "id": "gemini-4-hydrogen-medium",
+      "name": "Gemini 4 Hydrogen (Medium)",
+      "company": "Google",
+      "cli": "agy",
+      "model": "gemini-4-hydrogen-medium",
+      "aa": 46,
+      "coding": null,
+      "tools": null,
+      "cost": 1.5
+    }
+  ],
+  "sources": [
+    "https://theindexofai.com/benchmark/aa-intelligence-index",
+    "https://emergent.sh/learn/gemini-4-neon-benchmarks",
+    "https://www.datastudios.org/post/gemini-4-neon-vs-claude-opus-5-5-comparison",
+    "https://www.lindy.ai/blog/gemini-4-carbon-vs-claude-opus-5-5"
+  ]
+}

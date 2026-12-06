@@ -137,22 +137,20 @@ def save_settings(values: dict) -> dict:
 
 # ---------------------------------------------------------------- skills
 
+BUNDLED_SKILLS = Path(__file__).resolve().parent / "skills"
+
+
 def _first_skill(name: str, override: str, env: str) -> Path | None:
-    candidates = []
-    if os.environ.get(env):
-        candidates.append(Path(os.environ[env]))
-    if override:
-        candidates.append(Path(override).expanduser())
-    candidates += [
-        HOME / ".claude" / "skills" / name,
-        HOME / ".agents" / "skills" / name,
-        HOME / ".gemini" / "skills" / name,
-        HOME / "workspace" / name / "skills" / name,
-    ]
-    for c in candidates:
-        if (c / "SKILL.md").exists():
-            return c.resolve()
-    return None
+    """The skills ship inside the dashboard (pfdash/skills/), so nothing else has to be installed.
+
+    A skill developer can point the dashboard at a working copy instead, with the environment
+    variable or the setting; anything else always uses the bundled copy.
+    """
+    for c in (os.environ.get(env, ""), override):
+        if c and (Path(c).expanduser() / "SKILL.md").exists():
+            return Path(c).expanduser().resolve()
+    bundled = BUNDLED_SKILLS / name
+    return bundled if (bundled / "SKILL.md").exists() else None
 
 
 def pf_skill() -> Path | None:
@@ -161,6 +159,13 @@ def pf_skill() -> Path | None:
 
 def il_skill() -> Path | None:
     return _first_skill("idea-lab", load_settings().get("il_skill", ""), "PFD_IL_SKILL")
+
+
+def skill_source(path: Path | None) -> str:
+    """bundled | custom | missing"""
+    if not path:
+        return "missing"
+    return "bundled" if BUNDLED_SKILLS in Path(path).parents else "custom"
 
 
 def skill_version(path: Path | None) -> str:
