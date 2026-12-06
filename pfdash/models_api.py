@@ -81,6 +81,37 @@ def write_plan(root: Path, plan: dict) -> None:
     config.write_json(out / "models.json", plan)
 
 
+def orchestrators() -> list[dict]:
+    """The orchestrator choices: the strongest model of each tool (the skill's rule), and whether it runs here."""
+    cat = catalog()
+    by_id = {m["id"]: m for m in cat["models"]}
+    av = available()
+    out = []
+    for tool, mid in cat["orchestrator"].items():
+        m = by_id.get(mid, {})
+        installed = bool(av.get("clis", {}).get(tool)) or bool(shutil.which(tool))
+        out.append({"tool": tool, "model": mid, "name": m.get("name", mid), "company": m.get("company", ""),
+                    "aa": m.get("aa"), "installed": installed,
+                    "available": mid in av.get("models", []) or (installed and not av.get("checked"))})
+    return out
+
+
+def default_tool() -> str:
+    """The settings' tool when its CLI is here, else the first installed one."""
+    want = config.load_settings().get("tool", "claude")
+    have = [o["tool"] for o in orchestrators() if o["installed"] and o["available"]]
+    return want if want in have or not have else have[0]
+
+
+def set_orchestrator(plan: dict, tool: str) -> dict:
+    cat = catalog()
+    if tool not in cat["orchestrator"]:
+        raise ValueError(f"unknown tool {tool}")
+    plan["tool"] = tool
+    plan["orchestrator"] = cat["orchestrator"][tool]
+    return rerun_runs(plan)
+
+
 def check(plan: dict) -> list[dict]:
     """The plan's rules, as warnings the UI shows next to the table."""
     by_id = {x["id"]: x for x in catalog()["models"]}
@@ -101,6 +132,8 @@ def check(plan: dict) -> list[dict]:
     for k, r in roles_.items():
         if r.get("model") not in avail:
             warn.append({"code": "unavailable", "role": k, "model": r.get("model")})
+    if plan.get("orchestrator") and avail and plan["orchestrator"] not in avail:
+        warn.append({"code": "unavailable", "role": "orchestrator", "model": plan["orchestrator"]})
     return warn
 
 

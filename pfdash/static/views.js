@@ -387,20 +387,35 @@ async function modelsBlock(plan, editable) {
   const c = S.catalog || (S.catalog = await api("/api/models/catalog"));
   const byId = Object.fromEntries(c.catalog.models.map(m => [m.id, m]));
   const o = byId[plan.orchestrator] || {};
-  return `<div class="orch"><div class="rl">${t("r_orchestrator")}<small>${t("orchestrator_row")}</small></div><div class="mdl">${esc(o.name || plan.orchestrator)} ${coTag(o.company)}</div><div class="why">${esc(plan.tool || "")}</div></div>
-    ${planTable(plan, c.catalog, c.available.models || [], editable)}${rulesStrip(plan, c.catalog)}<div id="plan-warn">${warnHtml(S.modelWarn || [])}</div>`;
+  const choices = (c.orchestrators || []).filter(x => x.installed || x.model === plan.orchestrator);
+  const sel = editable && choices.length
+    ? `<select class="orch-sel">${choices.map(x => `<option value="${x.tool}" ${x.model === plan.orchestrator ? "selected" : ""}>${esc(x.name)} · ${esc(x.company)} (${x.tool})${x.available ? "" : " (n/a)"}</option>`).join("")}</select> ${coTag(o.company)}`
+    : `${esc(o.name || plan.orchestrator)} ${coTag(o.company)}`;
+  return `<div id="models-block"><div class="orch"><div class="rl">${t("r_orchestrator")}<small>${t("orchestrator_row")}</small></div><div class="mdl">${sel}</div>
+      <div class="why">${t("orch_why")}${S.route.name === "project" ? `<br><span class="mono">${t("orch_next")}</span>` : ""}</div></div>
+    ${planTable(plan, c.catalog, c.available.models || [], editable)}${rulesStrip(plan, c.catalog)}<div id="plan-warn">${warnHtml(S.modelWarn || [])}</div></div>`;
 }
-async function onRoleChange(sel, after) {
-  const fixed = {};
-  document.querySelectorAll(".role-sel").forEach(s => { fixed[s.dataset.role] = s.value; });
-  const plan = S.modelPlan;
-  for (const [k, v] of Object.entries(fixed)) if (plan.roles[k]) { if (plan.roles[k].model !== v) plan.roles[k].why = S.lang === "bn" ? "তোমার পছন্দ" : "your choice"; plan.roles[k].model = v; }
-  const d = await api("/api/models/draft", { fixed, tool: plan.tool });
-  // keep the user's picks, take the rule check from the server
+async function recheckPlan(tool) {
+  const d = await api("/api/models/check", { plan: S.modelPlan, tool });
+  S.modelPlan = d.plan;
   S.modelWarn = d.warnings;
   S.dirty = true;
+}
+async function onRoleChange(sel, after) {
+  const plan = S.modelPlan;
+  document.querySelectorAll(".role-sel").forEach(s => {
+    const r = plan.roles[s.dataset.role];
+    if (r && r.model !== s.value) { r.why = S.lang === "bn" ? "তোমার পছন্দ" : "your choice"; r.model = s.value; }
+  });
+  await recheckPlan();
   if (after) after();
 }
+document.addEventListener("change", async e => {
+  if (!e.target.classList?.contains("orch-sel")) return;
+  await recheckPlan(e.target.value);
+  const box = document.getElementById("models-block");
+  if (box) box.outerHTML = await modelsBlock(S.modelPlan, true);
+});
 document.addEventListener("change", e => {
   if (e.target.classList?.contains("role-sel")) onRoleChange(e.target, () => { const w = document.getElementById("plan-warn"); if (w) w.innerHTML = warnHtml(S.modelWarn); document.querySelectorAll("table.roles tr").forEach(tr => { const s = tr.querySelector(".role-sel"); if (s) tr.classList.toggle("bad", S.modelWarn.some(w => w.role === s.dataset.role)); }); });
 });

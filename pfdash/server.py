@@ -322,15 +322,26 @@ def h_engine_log(pid, q, body):
 def h_catalog(q, body):
     return {"catalog": models_api.catalog(), "available": models_api.available(),
             "roles": models_api.roles("product-factory"), "presets": models_api.presets(),
-            "refresh": models_api.refresh_status(), "tool": config.load_settings()["tool"]}
+            "refresh": models_api.refresh_status(), "tool": models_api.default_tool(),
+            "orchestrators": models_api.orchestrators()}
 
 
 def h_draft(q, body):
-    tool = body.get("tool") or config.load_settings()["tool"]
+    tool = body.get("tool") or models_api.default_tool()
     if body.get("preset"):
         plan = models_api.preset_plan(body["preset"], "product-factory", tool)
     else:
         plan = models_api.draft("product-factory", tool, body.get("fixed") or models_api.default_choices("product-factory", tool))
+    return {"plan": plan, "warnings": models_api.check(plan)}
+
+
+def h_check(q, body):
+    """Check the plan exactly as the page has it (after a role or the orchestrator changed)."""
+    plan = body.get("plan") or {}
+    if body.get("tool"):
+        plan = models_api.set_orchestrator(plan, body["tool"])
+    else:
+        plan = models_api.rerun_runs(plan)
     return {"plan": plan, "warnings": models_api.check(plan)}
 
 
@@ -355,13 +366,18 @@ def h_project_models(pid, q, body):
         old = plan or {}
         models_api.write_plan(root, new)
         changed = [k for k, r in new["roles"].items() if (old.get("roles", {}).get(k, {}).get("model") != r["model"])]
+        if old and old.get("orchestrator") != new.get("orchestrator"):
+            events.emit(root, "log", level="user",
+                        text=f"Orchestrator changed: {old.get('orchestrator')} → {new.get('orchestrator')} (from the next judgment call)",
+                        bn=f"অর্কেস্ট্রেটর বদলেছে: {old.get('orchestrator')} → {new.get('orchestrator')} (পরের বিচারের কাজ থেকে)")
         if changed:
             events.emit(root, "log", level="user",
                         text="Model plan changed: " + ", ".join(f"{k} → {new['roles'][k]['model']}" for k in changed) + " (from the next task)",
                         bn="মডেল প্ল্যান বদলেছে: " + ", ".join(f"{k} → {new['roles'][k]['model']}" for k in changed) + " (পরের টাস্ক থেকে)")
         plan = new
     if not plan:
-        plan = models_api.draft("product-factory", config.load_settings()["tool"], models_api.default_choices("product-factory", config.load_settings()["tool"]))
+        tool = models_api.default_tool()
+        plan = models_api.draft("product-factory", tool, models_api.default_choices("product-factory", tool))
         plan["_draft"] = True
     return {"plan": plan, "warnings": models_api.check(plan), "usage": project.usage(root)}
 
@@ -524,6 +540,7 @@ ROUTES = {
     ("GET", "/api/models/catalog"): h_catalog,
     ("POST", "/api/models/draft"): h_draft,
     ("POST", "/api/models/presets"): h_preset_save,
+    ("POST", "/api/models/check"): h_check,
     ("POST", "/api/models/refresh"): h_refresh,
     ("POST", "/api/suggest"): h_suggest,
     ("GET", "/api/suggest"): h_suggest_poll,

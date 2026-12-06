@@ -259,11 +259,11 @@ class Runner:
                 _decision(self.root, "intake", f"Repo name {it['repo']} is taken on GitHub; using {new}", "gh repo view found it", "Yes")
                 it["repo"] = new
                 write_json(self.d / "intake.json", it)
-        it["orchestrator"] = config.load_settings().get("tool", "claude")
+        it["orchestrator"] = (read_json(pd / "models.json", {}) or {}).get("tool") or models_api.default_tool()
         config.write_text(pd / "IDEA.md", intake.render_idea(it, acc))
         config.write_text(pd / "LOCAL.md", intake.render_local(it.get("platforms", []), acc))
         if not (pd / "models.json").exists():
-            tool = config.load_settings().get("tool", "claude")
+            tool = models_api.default_tool()
             plan = models_api.draft("product-factory", tool, models_api.default_choices("product-factory", tool))
             models_api.write_plan(self.root, plan)
         problems = []

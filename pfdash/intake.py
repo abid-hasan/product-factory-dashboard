@@ -56,24 +56,54 @@ def heuristic(idea: str) -> dict:
             "languages": ["bn", "en"] if re.search(r"[ঀ-৿]", idea) else ["en"], "source": "heuristic"}
 
 
-def suggest(idea: str, lang: str = "bn", timeout: int = 120) -> dict:
-    """Ask a quick model for the wizard's pre-ticked answers; fall back to keywords if it fails."""
-    if not shutil.which("claude"):
-        return heuristic(idea)
-    prompt = SUGGEST_PROMPT.format(idea=idea.strip()[:4000], lang_name="Bangla" if lang == "bn" else "English")
+# a quick, cheap model per tool for the wizard's suggestion (one short call, no tools)
+SUGGEST_MODEL = {"claude": "claude-sonnet-5-5", "codex": "gpt-6.2-sol", "agy": "gemini-4-neon-medium"}
+
+
+def _ask(tool: str, model: str, prompt: str, tmp: str, timeout: int) -> str:
+    """One plain question to a tool's CLI; returns the text answer."""
+    if tool == "claude":
+        r = subprocess.run(["claude", "-p", "--model", model, "--output-format", "json", prompt],
+                           capture_output=True, text=True, timeout=timeout, cwd=tmp, stdin=subprocess.DEVNULL)
+        return json.loads(r.stdout).get("result", "")
+    if tool == "codex":
+        out = Path(tmp) / "answer.txt"
+        subprocess.run(["codex", "exec", "-m", model, "-c", "model_reasoning_effort=low", "--skip-git-repo-check",
+                        "-s", "read-only", "-o", str(out), prompt],
+                       capture_output=True, text=True, timeout=timeout, cwd=tmp, stdin=subprocess.DEVNULL)
+        return out.read_text(encoding="utf-8") if out.exists() else ""
+    r = subprocess.run(["agy", "--model", model, "--output-format", "json", "-p", prompt],
+                       capture_output=True, text=True, timeout=timeout, cwd=tmp, stdin=subprocess.DEVNULL)
+    return json.loads(r.stdout).get("response", "")
+
+
+def suggest(idea: str, lang: str = "bn", timeout: int = 120, tool: str | None = None) -> dict:
+    """Ask a quick model for the wizard's pre-ticked answers, on the dashboard's tool (the orchestrator's,
+    or the first one installed); fall back to keywords if no tool answers."""
+    from . import models_api
     try:
-        with tempfile.TemporaryDirectory() as tmp:
-            r = subprocess.run(["claude", "-p", "--model", "claude-sonnet-5-5", "--output-format", "json", prompt],
-                               capture_output=True, text=True, timeout=timeout, cwd=tmp, stdin=subprocess.DEVNULL)
-        out = json.loads(r.stdout).get("result", "")
-        m = re.search(r"\{.*\}", out, re.S)
-        data = json.loads(m.group(0))
+        first = tool or models_api.default_tool()
+        cat = {m["id"]: m for m in models_api.catalog()["models"]}
+    except Exception:
+        first, cat = tool or "claude", {}
+    order = [first] + [t for t in ("claude", "codex", "agy") if t != first]
+    prompt = SUGGEST_PROMPT.format(idea=idea.strip()[:4000], lang_name="Bangla" if lang == "bn" else "English")
+    for t in order:
+        if not shutil.which(t):
+            continue
+        mid = SUGGEST_MODEL[t]
+        model = (cat.get(mid) or {}).get("model", mid)
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                out = _ask(t, model, prompt, tmp, timeout)
+            data = json.loads(re.search(r"\{.*\}", out, re.S).group(0))
+        except Exception:
+            continue
         base = heuristic(idea)
         base.update({k: v for k, v in data.items() if v})
-        base["source"] = "model"
+        base["source"] = f"{t}:{mid}"
         return base
-    except Exception:
-        return heuristic(idea)
+    return heuristic(idea)
 
 
 def detect_accounts() -> dict:
