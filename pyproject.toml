@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "product-factory-dashboard"
+version = "0.1.0"
+description = "A local dashboard that runs and shows the Product Factory and Idea Lab agent skills."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+product-factory-dashboard = "pfdash.cli:main"
+pfd = "pfdash.cli:main"
+
+[tool.setuptools]
+packages = ["pfdash", "pfdash.engine"]
+
+[tool.setuptools.package-data]
+pfdash = ["static/*", "static/vendor/*", "static/fonts/*", "prompts/*"]
